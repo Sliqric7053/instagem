@@ -470,3 +470,7 @@ body {
 .like-btn.animate {
     animation: likeAnimation 0.3s ease-in-out;
 }
+.post[hidden],
+#feed-search-status:empty {
+    display: none;
+}

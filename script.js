@@ -156,134 +156,23 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Infinite scroll simulation
-    let isLoading = false;
-    
-    window.addEventListener('scroll', function() {
-        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 1000 && !isLoading) {
-            loadMorePosts();
-        }
-    });
+    // Filter the real demo posts; do not generate non-existent image URLs.
+    if (searchInput) {
+        const posts = [...document.querySelectorAll('.posts-container .post')];
+        const status = document.querySelector('#feed-search-status');
 
-    function loadMorePosts() {
-        isLoading = true;
-        
-        // Simulate loading delay
-        setTimeout(() => {
-            const postsContainer = document.querySelector('.posts-container');
-            const newPost = createNewPost();
-            postsContainer.appendChild(newPost);
-            
-            // Re-attach event listeners to new post
-            attachPostEventListeners(newPost);
-            
-            isLoading = false;
-        }, 1000);
-    }
-
-    function createNewPost() {
-        const post = document.createElement('div');
-        post.className = 'post';
-        post.innerHTML = `
-            <div class="post-header">
-                <div class="post-profile">
-                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=40&h=40&fit=crop&crop=face" alt="Profile">
-                    <div class="post-info">
-                        <h4>new_user_${Math.floor(Math.random() * 1000)}</h4>
-                        <span>Somewhere, Earth</span>
-                    </div>
-                </div>
-                <i class="fas fa-ellipsis-h"></i>
-            </div>
-            <div class="post-image">
-                <img src="https://images.unsplash.com/photo-${1500000000000 + Math.floor(Math.random() * 100000000)}?w=600&h=600&fit=crop" alt="Post">
-            </div>
-            <div class="post-actions">
-                <div class="action-buttons">
-                    <i class="far fa-heart like-btn"></i>
-                    <i class="far fa-comment"></i>
-                    <i class="far fa-paper-plane"></i>
-                </div>
-                <i class="far fa-bookmark save-btn"></i>
-            </div>
-            <div class="post-info-section">
-                <div class="likes">
-                    <strong>${Math.floor(Math.random() * 5000)} likes</strong>
-                </div>
-                <div class="caption">
-                    <strong>new_user_${Math.floor(Math.random() * 1000)}</strong> Just posted something amazing! ✨
-                </div>
-                <div class="comments-link">
-                    View all ${Math.floor(Math.random() * 50)} comments
-                </div>
-                <div class="post-time">
-                    ${Math.floor(Math.random() * 24)} hours ago
-                </div>
-            </div>
-        `;
-        
-        return post;
-    }
-
-    function attachPostEventListeners(post) {
-        // Like button
-        const likeBtn = post.querySelector('.like-btn');
-        likeBtn.addEventListener('click', function() {
-            if (this.classList.contains('liked')) {
-                this.classList.remove('liked');
-                this.classList.remove('fas');
-                this.classList.add('far');
-                
-                const likesElement = this.closest('.post').querySelector('.likes strong');
-                const currentLikes = parseInt(likesElement.textContent.replace(/,/g, ''));
-                likesElement.textContent = (currentLikes - 1).toLocaleString() + ' likes';
-            } else {
-                this.classList.add('liked');
-                this.classList.remove('far');
-                this.classList.add('fas');
-                this.classList.add('animate');
-                setTimeout(() => this.classList.remove('animate'), 300);
-                
-                const likesElement = this.closest('.post').querySelector('.likes strong');
-                const currentLikes = parseInt(likesElement.textContent.replace(/,/g, ''));
-                likesElement.textContent = (currentLikes + 1).toLocaleString() + ' likes';
-            }
-        });
-
-        // Save button
-        const saveBtn = post.querySelector('.save-btn');
-        saveBtn.addEventListener('click', function() {
-            if (this.classList.contains('fas')) {
-                this.classList.remove('fas');
-                this.classList.add('far');
-            } else {
-                this.classList.remove('far');
-                this.classList.add('fas');
-            }
-        });
-
-        // Double tap to like
-        const postImage = post.querySelector('.post-image img');
-        let tapCount = 0;
-        let tapTimer;
-        
-        postImage.addEventListener('click', function() {
-            tapCount++;
-            
-            if (tapCount === 1) {
-                tapTimer = setTimeout(() => {
-                    tapCount = 0;
-                }, 300);
-            } else if (tapCount === 2) {
-                clearTimeout(tapTimer);
-                tapCount = 0;
-                
-                const likeButton = this.closest('.post').querySelector('.like-btn');
-                if (!likeButton.classList.contains('liked')) {
-                    likeButton.click();
-                    showHeartAnimation(this);
-                }
-            }
+        searchInput.addEventListener('input', () => {
+            const query = searchInput.value.trim().toLocaleLowerCase();
+            let matches = 0;
+            posts.forEach(post => {
+                const searchable = [...post.querySelectorAll('.post-info, .caption')]
+                    .map(element => element.textContent).join(' ').toLocaleLowerCase();
+                post.hidden = !searchable.includes(query);
+                if (!post.hidden) matches++;
+            });
+            status.textContent = query
+                ? (matches ? `${matches} matching ${matches === 1 ? 'post' : 'posts'}` : 'No matching posts.')
+                : '';
         });
     }
 
