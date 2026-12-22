@@ -421,19 +421,37 @@ body {
 }
 
 @media (max-width: 768px) {
-    .nav-center {
-        display: none;
+    .navbar {
+        height: 96px;
     }
-    
+
     .nav-wrapper {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: 52px 40px;
         padding: 0 16px;
     }
-    
+
+    .nav-right {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .nav-center {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .search-box {
+        width: 100%;
+        min-height: 34px;
+    }
+
     .main-content {
         padding: 0;
-        margin-top: 54px;
+        margin-top: 96px;
     }
-    
+
     .stories-container {
         border-radius: 0;
         border-left: none;
@@ -473,4 +491,8 @@ body {
 .post[hidden],
 #feed-search-status:empty {
     display: none;
+}
+
+@media (max-width: 360px) {
+    .nav-right { gap: 10px; }
 }
